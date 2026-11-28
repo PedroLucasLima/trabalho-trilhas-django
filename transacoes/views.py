@@ -1,9 +1,9 @@
 
-from rest_framework import viewsets
-from rest_framework.decorators import action
+from rest_framework import viewsets, status
+from rest_framework.decorators import action, api_view
 from rest_framework.response import Response
+from rest_framework.exceptions import ValidationError
 from django.db.models import Sum
-from rest_framework import status
 
 from .models import Transacao
 from .serializers import TransacaoSerializer
@@ -26,7 +26,27 @@ class TransacaoViewSet(viewsets.ModelViewSet):
             queryset = queryset.filter(categoria__icontains=categoria)
 
         if mes:
-            queryset = queryset.filter(data__month=mes)
+            try:
+                partes = mes.split('-')
+
+                if len(partes) != 2 or len(partes[0]) != 4:
+                    raise ValueError
+
+                ano = int(partes[0])
+                numero_mes = int(partes[1])
+
+                if ano < 1 or numero_mes < 1 or numero_mes > 12:
+                    raise ValueError
+
+            except ValueError:
+                raise ValidationError({
+                    'mes': 'Informe o mês no formato AAAA-MM. Exemplo: 2026-11.'
+                })
+
+            queryset = queryset.filter(
+                data__year=ano,
+                data__month=numero_mes
+            )
 
         return queryset
 
@@ -48,8 +68,6 @@ class TransacaoViewSet(viewsets.ModelViewSet):
             'saldo': saldo
         }, status=status.HTTP_200_OK)
 
-from rest_framework.decorators import api_view
-from rest_framework.response import Response
 
 @api_view(['GET'])
 def listar_despesas(request):
