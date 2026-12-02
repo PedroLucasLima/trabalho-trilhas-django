@@ -1,3 +1,4 @@
+import re
 
 from rest_framework import viewsets, status
 from rest_framework.decorators import action, api_view
@@ -25,13 +26,12 @@ class TransacaoViewSet(viewsets.ModelViewSet):
         if categoria:
             queryset = queryset.filter(categoria__icontains=categoria)
 
-        if mes:
+        if mes is not None:
             try:
-                partes = mes.split('-')
-
-                if len(partes) != 2 or len(partes[0]) != 4:
+                if re.fullmatch(r'[0-9]{4}-[0-9]{2}', mes) is None:
                     raise ValueError
 
+                partes = mes.split('-')
                 ano = int(partes[0])
                 numero_mes = int(partes[1])
 
