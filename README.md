@@ -1,7 +1,7 @@
 
 # Finanças Pessoais
 
-Projeto desenvolvido com Django e Django REST Framework para gerenciamento de receitas e despesas pessoais.
+Projeto desenvolvido com Django e Django REST Framework na qual consiste em gerenciar receitas e despesas pessoais.
 
 ## Funcionalidades
 
