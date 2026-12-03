@@ -22,14 +22,17 @@ Projeto desenvolvido com Django e Django REST Framework para gerenciamento de re
 
 ## Como executar o projeto
 
+Pré-requisitos: Python 3.10+ e Git
+
 1. Clone o repositório.
 2. Crie um ambiente virtual:
 
    python -m venv venv
 
-3. Ative o ambiente virtual no Windows:
+3. Ative o ambiente virtual:
 
-   venv\Scripts\activate
+   -Windows: venv\Scripts\activate
+   -Linux/MacOS: source venv/bin/activate
 
 4. Instale as dependências:
 
