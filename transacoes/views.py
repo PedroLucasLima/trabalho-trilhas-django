@@ -9,7 +9,7 @@ from django.db.models import Sum
 from .models import Transacao
 from .serializers import TransacaoSerializer
 
-
+#As views são responsáveis por receber e processar as requisições da API.
 class TransacaoViewSet(viewsets.ModelViewSet):
     serializer_class = TransacaoSerializer
 
