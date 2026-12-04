@@ -33,3 +33,10 @@ class TransacaoSerializer(serializers.ModelSerializer):
                 "A descrição deve ter pelo menos 3 caracteres."
             )
         return value
+
+    def validate_categoria(self, value):
+        if len(value.strip()) < 3:
+            raise serializers.ValidationError(
+                "A categoria deve ter pelo menos 3 caracteres."
+            )
+        return value
