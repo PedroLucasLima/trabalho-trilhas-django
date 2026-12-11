@@ -630,6 +630,255 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Transações",
+      "item": [
+        {
+          "name": "Listar transações",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/transacoes/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transacoes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar transações com filtros",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/transacoes/?tipo=despesa&categoria={{categoriaId}}&conta={{contaId}}&mes=2026-11",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transacoes"
+              ],
+              "query": [
+                {
+                  "key": "tipo",
+                  "value": "despesa"
+                },
+                {
+                  "key": "categoria",
+                  "value": "{{categoriaId}}"
+                },
+                {
+                  "key": "conta",
+                  "value": "{{contaId}}"
+                },
+                {
+                  "key": "mes",
+                  "value": "2026-11"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Criar transação",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descricao\": \"Compras do mês\",\n  \"valor\": \"420.75\",\n  \"tipo\": \"despesa\",\n  \"categoria\": 1,\n  \"conta\": 1,\n  \"data\": \"2026-11-07\",\n  \"pago\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/transacoes/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transacoes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar transação",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/transacoes/{{transacaoId}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transacoes",
+                "{{transacaoId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar transação (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descricao\": \"Compras do mês\",\n  \"valor\": \"420.75\",\n  \"tipo\": \"despesa\",\n  \"categoria\": 1,\n  \"conta\": 1,\n  \"data\": \"2026-11-07\",\n  \"pago\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/transacoes/{{transacaoId}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transacoes",
+                "{{transacaoId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar transação parcialmente (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pago\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/transacoes/{{transacaoId}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transacoes",
+                "{{transacaoId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Excluir transação",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/transacoes/{{transacaoId}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transacoes",
+                "{{transacaoId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar saldo geral",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/transacoes/saldo/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transacoes",
+                "saldo"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar somente despesas",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/despesas/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "despesas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resumo por categoria",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/resumo/?mes=2026-11",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resumo"
+              ],
+              "query": [
+                {
+                  "key": "mes",
+                  "value": "2026-11"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ]
 }
