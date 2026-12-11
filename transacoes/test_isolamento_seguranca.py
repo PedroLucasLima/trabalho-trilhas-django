@@ -25,3 +25,9 @@ def test_usuario_nao_acessa_conta_de_outro_usuario(self):
         self.client.force_authenticate(user=self.user_b)
         response = self.client.get(f"/api/contas/{self.conta_a.id}/")
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+        def test_bloqueia_acesso_sem_autenticacao_novos_endpoints(self):
+        self.client.force_authenticate(user=None)
+        self.assertEqual(self.client.get("/api/categorias/").status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(self.client.get("/api/contas/").status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertEqual(self.client.get("/api/orcamentos/").status_code, status.HTTP_401_UNAUTHORIZED)
