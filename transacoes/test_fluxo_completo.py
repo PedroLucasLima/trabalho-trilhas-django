@@ -92,4 +92,61 @@ class FluxoCompletoAPITests(APITestCase):
             categoria.data['id'],
         )
         self.assertEqual(orcamento.mes.isoformat(), '2026-12-01')
-        
+
+    def test_listar_categorias_contas_e_orcamentos(self):
+        categoria = self.criar_categoria()
+        conta = self.criar_conta()
+
+        self.assertEqual(
+            categoria.status_code,
+            status.HTTP_201_CREATED,
+            categoria.data,
+        )
+        self.assertEqual(
+            conta.status_code,
+            status.HTTP_201_CREATED,
+            conta.data,
+        )
+
+        orcamento = self.client.post(
+            '/api/orcamentos/',
+            {
+                'categoria': categoria.data['id'],
+                'mes': '2026-12-01',
+                'valor_limite': '800.00',
+                'observacao': 'Limite mensal',
+                'ativo': True,
+            },
+            format='json',
+        )
+        self.assertEqual(
+            orcamento.status_code,
+            status.HTTP_201_CREATED,
+            orcamento.data,
+        )
+
+        casos = [
+            ('/api/categorias/', categoria.data['id']),
+            ('/api/contas/', conta.data['id']),
+            ('/api/orcamentos/', orcamento.data['id']),
+        ]
+
+        for endpoint, id_esperado in casos:
+            with self.subTest(endpoint=endpoint):
+                resposta = self.client.get(endpoint)
+
+                self.assertEqual(
+                    resposta.status_code,
+                    status.HTTP_200_OK,
+                    resposta.data,
+                )
+
+                dados = resposta.data
+                if isinstance(dados, dict):
+                    dados = dados['results']
+
+                self.assertIn(
+                    id_esperado,
+                    [registro['id'] for registro in dados],
+                )
+                
