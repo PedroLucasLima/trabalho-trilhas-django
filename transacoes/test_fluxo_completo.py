@@ -59,3 +59,37 @@ class FluxoCompletoAPITests(APITestCase):
                 nome='Conta principal',
             ).exists()
         )
+
+    def test_criar_orcamento_mensal(self):
+        categoria = self.criar_categoria()
+        self.assertEqual(
+            categoria.status_code,
+            status.HTTP_201_CREATED,
+            categoria.data,
+        )
+
+        resposta = self.client.post(
+            '/api/orcamentos/',
+            {
+                'categoria': categoria.data['id'],
+                'mes': '2026-12-01',
+                'valor_limite': '800.00',
+                'observacao': 'Limite mensal de alimentacao',
+                'ativo': True,
+            },
+            format='json',
+        )
+
+        self.assertEqual(
+            resposta.status_code,
+            status.HTTP_201_CREATED,
+            resposta.data,
+        )
+
+        orcamento = Orcamento.objects.get(pk=resposta.data['id'])
+        self.assertEqual(
+            orcamento.categoria_id,
+            categoria.data['id'],
+        )
+        self.assertEqual(orcamento.mes.isoformat(), '2026-12-01')
+        
