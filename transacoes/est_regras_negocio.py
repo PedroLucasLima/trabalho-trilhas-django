@@ -30,3 +30,10 @@ class ExclusaoProtegidaTest(TestCase):
         self.assertTrue(
             Categoria.objects.filter(pk=self.categoria.pk).exists()
         )
+
+
+    def test_nao_exclui_conta_com_transacao(self):
+        with self.assertRaises(ProtectedError):
+            self.conta.delete()
+
+        self.assertTrue(Conta.objects.filter(pk=self.conta.pk).exists())
