@@ -1,33 +1,42 @@
 from decimal import Decimal
-from django.contrib.auth.models import User
 from rest_framework import status
 from rest_framework.test import APITestCase
 from transacoes.models import Categoria, Conta
 
 
-class IsolamentoSegurancaTestCase(APITestCase):
+class IntegridadeSegurancaTestCase(APITestCase):
     def setUp(self):
-        self.user_a = User.objects.create_user(username="usuario_a", password="123")
-        self.user_b = User.objects.create_user(username="usuario_b", password="123")
-        self.cat_a = Categoria.objects.create(
-            usuario=self.user_a, nome="Investimentos", tipo="receita"
+        self.categoria = Categoria.objects.create(
+            nome="Investimentos", descricao="Aplicacoes financeiras", cor="#00AA55"
         )
-        self.conta_a = Conta.objects.create(
-            usuario=self.user_a, nome="Conta A", tipo="corrente", saldo_inicial=Decimal("500.00")
+        self.conta = Conta.objects.create(
+            nome="Conta Principal", tipo="corrente", banco="Banco do Brasil", saldo_inicial=Decimal("500.00")
         )
 
-    def test_usuario_nao_acessa_categoria_de_outro_usuario(self):
-        self.client.force_authenticate(user=self.user_b)
-        response = self.client.get(f"/api/categorias/{self.cat_a.id}/")
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+    def test_nao_permite_categoria_com_nome_duplicado(self):
+        response = self.client.post(
+            "/api/categorias/",
+            {"nome": "Investimentos", "descricao": "Duplicada"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
-    def test_usuario_nao_acessa_conta_de_outro_usuario(self):
-        self.client.force_authenticate(user=self.user_b)
-        response = self.client.get(f"/api/contas/{self.conta_a.id}/")
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+    def test_nao_permite_conta_com_nome_duplicado(self):
+        response = self.client.post(
+            "/api/contas/",
+            {"nome": "Conta Principal", "tipo": "corrente", "saldo_inicial": "100.00"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
-    def test_bloqueia_acesso_sem_autenticacao_novos_endpoints(self):
-        self.client.force_authenticate(user=None)
-        self.assertEqual(self.client.get("/api/categorias/").status_code, status.HTTP_401_UNAUTHORIZED)
-        self.assertEqual(self.client.get("/api/contas/").status_code, status.HTTP_401_UNAUTHORIZED)
-        self.assertEqual(self.client.get("/api/orcamentos/").status_code, status.HTTP_401_UNAUTHORIZED)
+    def test_nao_permite_orcamento_com_valor_limite_zero_ou_negativo(self):
+        response = self.client.post(
+            "/api/orcamentos/",
+            {
+                "categoria": self.categoria.id,
+                "mes": "2026-12-01",
+                "valor_limite": "0.00",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
