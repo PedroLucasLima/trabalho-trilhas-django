@@ -31,9 +31,17 @@ class ExclusaoProtegidaTest(TestCase):
             Categoria.objects.filter(pk=self.categoria.pk).exists()
         )
 
-
     def test_nao_exclui_conta_com_transacao(self):
         with self.assertRaises(ProtectedError):
             self.conta.delete()
 
         self.assertTrue(Conta.objects.filter(pk=self.conta.pk).exists())
+
+    def test_exclui_categoria_sem_transacoes(self):
+        categoria_livre = Categoria.objects.create(nome='Lazer')
+
+        categoria_livre.delete()
+
+        self.assertFalse(
+            Categoria.objects.filter(pk=categoria_livre.pk).exists()
+        )
