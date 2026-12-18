@@ -61,6 +61,36 @@ def filtrar_por_mes(queryset, mes):
     return queryset.filter(data__year=ano, data__month=numero_mes)
 
 
+def filtrar_transacoes(queryset, parametros):
+    """Aplica e valida os filtros aceitos pela listagem e pelo saldo geral."""
+    tipo = parametros.get('tipo')
+    categoria = parametros.get('categoria')
+    conta = parametros.get('conta')
+    mes = parametros.get('mes')
+
+    tipos_validos = dict(Transacao.TIPOS)
+    if tipo is not None:
+        if tipo not in tipos_validos:
+            opcoes = ', '.join(tipos_validos.keys())
+            raise ValidationError({
+                'tipo': f'Valor inválido. Escolha uma das opções: {opcoes}.'
+            })
+        queryset = queryset.filter(tipo=tipo)
+
+    if categoria:
+        queryset = queryset.filter(
+            categoria_id=ler_id(categoria, 'categoria')
+        )
+
+    if conta:
+        queryset = queryset.filter(conta_id=ler_id(conta, 'conta'))
+
+    if mes is not None:
+        queryset = filtrar_por_mes(queryset, mes)
+
+    return queryset
+
+
 # --------------------------------------------------------------------------
 # As views são responsáveis por receber e processar as requisições da API.
 # --------------------------------------------------------------------------
@@ -122,43 +152,31 @@ class TransacaoViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         queryset = Transacao.objects.select_related('categoria', 'conta')
 
-        tipo = self.request.query_params.get('tipo')
-        categoria = self.request.query_params.get('categoria')
-        conta = self.request.query_params.get('conta')
-        mes = self.request.query_params.get('mes')
+        # Query params filtram a listagem, mas não devem transformar uma
+        # consulta por ID em 404 nem impedir PATCH/PUT/DELETE do registro.
+        if self.action != 'list':
+            return queryset
 
-        if tipo:
-            queryset = queryset.filter(tipo=tipo)
-
-        if categoria:
-            queryset = queryset.filter(
-                categoria_id=ler_id(categoria, 'categoria')
-            )
-
-        if conta:
-            queryset = queryset.filter(conta_id=ler_id(conta, 'conta'))
-
-        if mes is not None:
-            queryset = filtrar_por_mes(queryset, mes)
-
-        return queryset
+        return filtrar_transacoes(queryset, self.request.query_params)
 
     @action(detail=False, methods=['get'])
     def saldo(self, request):
-        receitas = Transacao.objects.filter(
-            tipo='receita'
-        ).aggregate(total=Sum('valor'))['total'] or 0
+        # O saldo usa exatamente os mesmos filtros e validações da listagem.
+        queryset = filtrar_transacoes(
+            Transacao.objects.all(), request.query_params
+        )
 
-        despesas = Transacao.objects.filter(
-            tipo='despesa'
-        ).aggregate(total=Sum('valor'))['total'] or 0
-
-        saldo = receitas - despesas
+        totais = queryset.aggregate(
+            receitas=Sum('valor', filter=Q(tipo='receita')),
+            despesas=Sum('valor', filter=Q(tipo='despesa')),
+        )
+        receitas = totais['receitas'] or 0
+        despesas = totais['despesas'] or 0
 
         return Response({
-            'total_receitas': receitas,
-            'total_despesas': despesas,
-            'saldo': saldo
+            'total_receitas': dinheiro(receitas),
+            'total_despesas': dinheiro(despesas),
+            'saldo': dinheiro(receitas - despesas),
         }, status=status.HTTP_200_OK)
 
 
