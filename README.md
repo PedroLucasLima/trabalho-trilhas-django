@@ -5,6 +5,14 @@ API REST com **Django** e **Django REST Framework** para gerenciar receitas e de
 - **Entrega 1:** CRUD de transações com SQLite.
 - **Entrega 2 (esta):** banco **MySQL 8.0 em Docker** e 3 novas entidades ligadas às transações: **Categoria**, **Conta** e **Orçamento**.
 
+## Integrantes do grupo
+
+- Pedro Lucas Lima Silva
+- Augusto Gabriel Miranda Espíndola
+- Wemerson Chagas de Miranda
+- Georges Pereira Paiva
+- Alexandre Pereira
+
 ## Funcionalidades
 
 - Cadastro, consulta, edição e exclusão de transações, categorias, contas e orçamentos.
