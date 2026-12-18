@@ -218,6 +218,13 @@ class TransacaoAPITest(BaseTestCase):
         self.assertEqual(self.client.delete(url).status_code, 204)
         self.assertEqual(Transacao.objects.count(), 0)
 
+    def test_filtros_na_query_nao_afetam_consulta_por_id(self):
+        transacao = self.criar_transacao(tipo='despesa')
+        url = f'/api/transacoes/{transacao.id}/?tipo=receita&categoria=9999'
+        resposta = self.client.get(url)
+        self.assertEqual(resposta.status_code, status.HTTP_200_OK)
+        self.assertEqual(resposta.data['id'], transacao.id)
+
     def test_transacao_inexistente_devolve_404(self):
         self.assertEqual(self.client.get('/api/transacoes/9999/').status_code, 404)
 
@@ -262,6 +269,11 @@ class TransacaoAPITest(BaseTestCase):
         self.assertEqual(len(resposta.data), 1)
         self.assertEqual(resposta.data[0]['tipo'], 'receita')
 
+    def test_filtro_por_tipo_invalido_devolve_400(self):
+        resposta = self.client.get('/api/transacoes/?tipo=entrada')
+        self.assertEqual(resposta.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('tipo', resposta.data)
+
     def test_filtro_por_mes(self):
         self.criar_transacao()
         self.criar_transacao(descricao='Outubro', data=date(2026, 10, 5))
@@ -288,6 +300,36 @@ class TransacaoAPITest(BaseTestCase):
         self.assertEqual(Decimal(str(resposta.data['total_receitas'])), 1000)
         self.assertEqual(Decimal(str(resposta.data['total_despesas'])), 200)
         self.assertEqual(Decimal(str(resposta.data['saldo'])), 800)
+
+    def test_saldo_respeita_os_filtros_da_query(self):
+        self.criar_transacao(
+            valor=Decimal('120.00'), data=date(2026, 11, 10)
+        )
+        self.criar_transacao(
+            descricao='Outra despesa',
+            valor=Decimal('900.00'),
+            data=date(2026, 10, 5),
+        )
+        self.criar_transacao(
+            descricao='Pagamento',
+            tipo='receita',
+            valor=Decimal('300.00'),
+            categoria=self.salario,
+            data=date(2026, 11, 12),
+        )
+
+        resposta = self.client.get(
+            f'/api/transacoes/saldo/?mes=2026-11&categoria={self.alimentacao.id}'
+        )
+        self.assertEqual(resposta.status_code, status.HTTP_200_OK)
+        self.assertEqual(Decimal(str(resposta.data['total_receitas'])), 0)
+        self.assertEqual(Decimal(str(resposta.data['total_despesas'])), 120)
+        self.assertEqual(Decimal(str(resposta.data['saldo'])), -120)
+
+    def test_saldo_rejeita_tipo_invalido(self):
+        resposta = self.client.get('/api/transacoes/saldo/?tipo=entrada')
+        self.assertEqual(resposta.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('tipo', resposta.data)
 
     def test_listar_despesas(self):
         self.criar_transacao()
