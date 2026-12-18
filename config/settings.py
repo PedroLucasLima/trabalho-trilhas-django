@@ -37,8 +37,9 @@ def variavel_obrigatoria(nome):
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-^s!q+7o0)9kreoppy^kti)j#a*fw%r50b@&jkzoa(e@h(!ds%y'
+# A chave secreta fica no .env e nunca deve ser versionada.
+# Gere uma chave exclusiva para cada ambiente.
+SECRET_KEY = variavel_obrigatoria('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True

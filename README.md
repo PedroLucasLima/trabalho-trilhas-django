@@ -5,6 +5,14 @@ API REST com **Django** e **Django REST Framework** para gerenciar receitas e de
 - **Entrega 1:** CRUD de transações com SQLite.
 - **Entrega 2 (esta):** banco **MySQL 8.0 em Docker** e 3 novas entidades ligadas às transações: **Categoria**, **Conta** e **Orçamento**.
 
+## Integrantes do grupo
+
+- Pedro Lucas Lima Silva
+- Augusto Gabriel Miranda Espíndola
+- Wemerson Chagas de Miranda
+- Georges Pereira Paiva
+- Alexandre Pereira
+
 ## Funcionalidades
 
 - Cadastro, consulta, edição e exclusão de transações, categorias, contas e orçamentos.
@@ -30,11 +38,15 @@ Não instale o MySQL na máquina: ele roda só no container.
 
 ```bash
 # 1. Clonar o repositório
-git clone <URL-DO-REPOSITORIO>
-cd <pasta-do-repositorio>
+git clone https://github.com/PedroLucasLima/trabalho-trilhas-django.git
+cd trabalho-trilhas-django
 
-# 2. Criar o .env a partir do exemplo e TROCAR AS SENHAS
+# 2. Criar o .env e preencher as senhas
 cp .env.example .env          # Windows (PowerShell): copy .env.example .env
+
+# 2.1 Gerar uma SECRET_KEY exclusiva e substituir o valor no .env
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+# Copie o resultado para SECRET_KEY no .env. Nunca publique esse arquivo.
 
 # 3. Subir o MySQL no Docker
 docker compose up -d
@@ -79,7 +91,7 @@ Esse script roda **só na primeira criação do volume**. Se o volume já existi
 
 ### Variáveis de ambiente (`.env`)
 
-Um único `.env` serve ao Docker Compose (`MYSQL_*`) e ao Django (`DB_*`). O `.env` **não** é versionado; o `.env.example` é.
+Um único `.env` serve ao Docker Compose (`MYSQL_*`) e ao Django (`DB_*`). O `.env` **não** é versionado; o `.env.example` é. A variável `SECRET_KEY` é obrigatória e deve ser exclusiva por ambiente. Não reutilize nem publique a chave que estava anteriormente fixa no código: considere-a exposta e gere uma nova.
 
 | Variável | Uso |
 |---|---|
@@ -87,6 +99,7 @@ Um único `.env` serve ao Docker Compose (`MYSQL_*`) e ao Django (`DB_*`). O `.e
 | `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD` | Banco e usuário criados no container |
 | `MYSQL_PORT` | Porta publicada no host |
 | `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` | Conexão usada pelo Django (devem bater com os `MYSQL_*`) |
+| `SECRET_KEY` | Chave criptográfica exclusiva do Django, gerada localmente e mantida em segredo |
 
 ---
 
@@ -173,11 +186,11 @@ Restrições no banco:
 
 | Endpoint | Filtros |
 |---|---|
-| `/api/transacoes/` | `?tipo=despesa` · `?categoria=1` (id) · `?conta=2` (id) · `?mes=2026-11` |
+| `/api/transacoes/` e `/api/transacoes/saldo/` | `?tipo=despesa` · `?categoria=1` (id) · `?conta=2` (id) · `?mes=2026-11` |
 | `/api/orcamentos/` | `?categoria=1` (id) · `?mes=2026-11` |
 | `/api/resumo/` | `?mes=2026-11` (compara com o orçamento do mês) |
 
-Filtros inválidos (`?categoria=abc`, `?mes=2026-13`) devolvem **400** com mensagem.
+Filtros inválidos (`?tipo=entrada`, `?categoria=abc`, `?mes=2026-13`) devolvem **400** com mensagem. Os filtros da rota de transações atuam na listagem e no saldo geral; consultas e alterações por ID não são afetadas por query strings de filtro.
 
 ### Exemplos de JSON
 
@@ -290,22 +303,16 @@ do Django. Sem ele a API devolveria 500.
 Conexão: host `127.0.0.1`, porta `3306`, banco e usuário definidos no `.env` (**não** use o root).
 Se aparecer `Public Key Retrieval is not allowed`, ative `allowPublicKeyRetrieval=true` nas propriedades do driver.
 
-> **TODO antes de entregar:** tirar os prints e salvar em `docs/img/`, depois conferir se os links abaixo abrem.
+As imagens abaixo são os arquivos atualmente versionados em `docs/img/`. Não há um print separado da tela de conexão do DBeaver; por isso, ele não é listado como evidência.
 
-| Print | Arquivo |
-|---|---|
-| Conexão feita com sucesso | `docs/img/dbeaver-conexao.png` |
-| Tabelas criadas (`transacoes_*`) | `docs/img/dbeaver-tabelas.png` |
-| Diagrama (View Diagram) com as chaves estrangeiras | `docs/img/dbeaver-diagrama.png` |
-
-### Diagrama ER - Entidades do Projeto (DBeaver)
+### Diagrama ER - Entidades do Projeto
 ![Diagrama ER Transacoes](docs/img/diagrama-er-transacoes.png)
 
-### Diagrama ER - Autenticação Django (DBeaver)
+### Diagrama ER - Autenticação Django
 ![Diagrama ER Auth](docs/img/diagrama-er-auth.png)
 
-### Tabelas no MySQL (DBeaver)
-![Tabelas no MySQL](docs/img/tabelas-mysql.png))
+### Tabelas no MySQL
+![Tabelas no MySQL](docs/img/tabelas-mysql.png)
 
 ---
 
